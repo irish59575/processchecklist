@@ -1,0 +1,178 @@
+{% extends 'workflow/base.html' %}
+{% block page_title %}Dashboard{% endblock %}
+
+{% block content %}
+<h1>Dashboard</h1>
+
+<p>
+    <a href="{% url 'deployment_create' %}" class="button">Create New Deployment</a>
+</p>
+
+<form method="get" style="margin-bottom: 20px;">
+    <div class="field" style="max-width: 300px;">
+        <label for="client">Client</label>
+        <select name="client" id="client" onchange="this.form.submit()">
+            <option value="">All Clients</option>
+            {% for client in clients %}
+            <option value="{{ client.id }}"
+                    {% if selected_client_id == client.id %}selected{% endif %}>
+                {{ client.name }}
+            </option>
+            {% endfor %}
+        </select>
+    </div>
+
+    <input type="hidden" name="type" value="{{ report_type }}">
+    {% if status_filter %}
+    <input type="hidden" name="status" value="{{ status_filter }}">
+    {% endif %}
+</form>
+
+<div class="stats-grid">
+    <a href="{% url 'dashboard' %}?type=deployments{% if selected_client %}&client={{ selected_client }}{% endif %}"
+       class="stat-card stat-link {% if report_type == 'deployments' and not status_filter %}active-card{% endif %}">
+        <div class="stat-label">Total Deployments</div>
+        <div class="stat-value">{{ total_deployments }}</div>
+    </a>
+
+    <a href="{% url 'dashboard' %}?type=deployments&status=pending{% if selected_client %}&client={{ selected_client }}{% endif %}"
+       class="stat-card stat-link {% if report_type == 'deployments' and status_filter == 'pending' %}active-card{% endif %}">
+        <div class="stat-label">Pending</div>
+        <div class="stat-value">{{ pending_deployments }}</div>
+    </a>
+
+    <a href="{% url 'dashboard' %}?type=deployments&status=in_progress{% if selected_client %}&client={{ selected_client }}{% endif %}"
+       class="stat-card stat-link {% if report_type == 'deployments' and status_filter == 'in_progress' %}active-card{% endif %}">
+        <div class="stat-label">In Progress</div>
+        <div class="stat-value">{{ in_progress_deployments }}</div>
+    </a>
+
+    <a href="{% url 'dashboard' %}?type=deployments&status=completed{% if selected_client %}&client={{ selected_client }}{% endif %}"
+       class="stat-card stat-link {% if report_type == 'deployments' and status_filter == 'completed' %}active-card{% endif %}">
+        <div class="stat-label">Completed</div>
+        <div class="stat-value">{{ completed_deployments }}</div>
+    </a>
+
+    <a href="{% url 'dashboard' %}?type=templates{% if selected_client %}&client={{ selected_client }}{% endif %}"
+       class="stat-card stat-link {% if report_type == 'templates' and not status_filter %}active-card{% endif %}">
+        <div class="stat-label">Total Templates</div>
+        <div class="stat-value">{{ total_templates }}</div>
+    </a>
+
+    <a href="{% url 'dashboard' %}?type=templates&status=active{% if selected_client %}&client={{ selected_client }}{% endif %}"
+       class="stat-card stat-link {% if report_type == 'templates' and status_filter == 'active' %}active-card{% endif %}">
+        <div class="stat-label">Active Templates</div>
+        <div class="stat-value">{{ active_templates }}</div>
+    </a>
+</div>
+
+{% if report_type == 'templates' %}
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+    <h2>
+        Templates{% if status_filter %} ({{ status_filter|title }}){% endif %}
+    </h2>
+    <div>
+        <a href="{% url 'export_templates_csv' %}{% if status_filter or selected_client %}?{% endif %}{% if status_filter %}status={{ status_filter }}{% endif %}{% if status_filter and selected_client %}&{% endif %}{% if selected_client %}client={{ selected_client }}{% endif %}"
+           class="button secondary">
+            Export CSV
+        </a>
+        <a href="{% url 'dashboard' %}{% if selected_client %}?client={{ selected_client }}{% endif %}"
+           class="button secondary">
+            Clear Filter
+        </a>
+    </div>
+</div>
+
+    {% if templates %}
+<table>
+    <thead>
+        <tr>
+            <th>Client</th>
+            <th>Name</th>
+            <th>Description</th>
+            <th>Status</th>
+            <th>Created By</th>
+            <th>Created</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for template in templates %}
+        <tr>
+            <td>{{ template.client.name }}</td>
+            <td><strong>{{ template.name }}</strong></td>
+            <td>{{ template.description|default:"-" }}</td>
+            <td>
+                <span class="status {% if template.status == 'active' %}completed{% elif template.status == 'draft' %}pending{% else %}in_progress{% endif %}">
+                    {{ template.get_status_display }}
+                </span>
+            </td>
+            <td>{{ template.created_by|default:"-" }}</td>
+            <td>{{ template.created_at|date:"d M Y H:i" }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+    {% else %}
+<p>No templates found.</p>
+    {% endif %}
+
+{% else %}
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+    <h2>
+        Deployments{% if status_filter %} ({{ status_filter|title }}){% endif %}
+    </h2>
+    <div>
+        <a href="{% url 'export_deployments_csv' %}{% if status_filter or selected_client %}?{% endif %}{% if status_filter %}status={{ status_filter }}{% endif %}{% if status_filter and selected_client %}&{% endif %}{% if selected_client %}client={{ selected_client }}{% endif %}"
+           class="button secondary">
+            Export CSV
+        </a>
+        <a href="{% url 'dashboard' %}{% if selected_client %}?client={{ selected_client }}{% endif %}"
+           class="button secondary">
+            Clear Filter
+        </a>
+    </div>
+</div>
+
+    {% if deployments %}
+<table>
+    <thead>
+        <tr>
+            <th>Client</th>
+            <th>Device</th>
+            <th>Template</th>
+            <th>Assigned To</th>
+            <th>Status</th>
+            <th>Progress</th>
+            <th>Created</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for deployment in deployments %}
+        <tr>
+            <td>{{ deployment.client.name }}</td>
+            <td>
+                <strong>{{ deployment.device_name }}</strong><br>
+                <span class="muted">{{ deployment.asset_tag }}</span>
+            </td>
+            <td>{{ deployment.template.name }}</td>
+            <td>{{ deployment.assigned_to|default:"Unassigned" }}</td>
+            <td>
+                <span class="status {{ deployment.status }}">
+                    {{ deployment.get_status_display }}
+                </span>
+            </td>
+            <td>{{ deployment.progress_percent }}%</td>
+            <td>{{ deployment.created_at|date:"d M Y H:i" }}</td>
+            <td>
+                <a href="{% url 'deployment_detail' deployment.id %}" class="button small">View</a>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+    {% else %}
+<p>No deployments found.</p>
+    {% endif %}
+{% endif %}
+{% endblock %}

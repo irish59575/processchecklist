@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Process Checklists</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            background: #f5f6f8;
+            color: #111827;
+        }
+
+        .app-shell {
+            display: grid;
+            grid-template-columns: 240px 1fr;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            background: #1f2937;
+            color: white;
+            padding: 20px 16px;
+        }
+
+        .brand {
+            font-size: 22px;
+            font-weight: bold;
+            margin-bottom: 30px;
+        }
+
+        .sidebar-section {
+            margin-top: 25px;
+            margin-bottom: 10px;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #9ca3af;
+        }
+
+        .sidebar a {
+            display: block;
+            color: white;
+            text-decoration: none;
+            padding: 12px 14px;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            transition: background 0.2s ease;
+        }
+
+        .sidebar a:hover {
+            background: #374151;
+        }
+
+        .sidebar a.active {
+            background: #2563eb;
+            font-weight: 600;
+        }
+
+        .main-area {
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+        }
+
+        .topbar {
+            background: #111827;
+            color: white;
+            padding: 16px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .topbar-right {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+        }
+
+        .topbar-right a {
+            color: white;
+            text-decoration: none;
+        }
+
+        .page-wrap {
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 1300px;
+            margin: 0 auto;
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+        }
+
+        h1, h2, h3 {
+            margin-top: 0;
+        }
+
+        .button {
+            display: inline-block;
+            padding: 10px 16px;
+            background: #2563eb;
+            color: white;
+            text-decoration: none;
+            border-radius: 6px;
+            border: none;
+            cursor: pointer;
+        }
+
+        .button.secondary {
+            background: #6b7280;
+        }
+
+        .button.success {
+            background: #16a34a;
+        }
+
+        .button.small {
+            padding: 6px 10px;
+            font-size: 12px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        table th,
+        table td {
+            padding: 12px;
+            border-bottom: 1px solid #ddd;
+            text-align: left;
+            vertical-align: top;
+        }
+
+        .card {
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 10px;
+            background: #fff;
+        }
+
+        .card.completed {
+            background: #f9fafb;
+            opacity: 0.8;
+        }
+
+        .muted {
+            color: #666;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .status.pending {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .status.in_progress {
+            background: #dbeafe;
+            color: #1d4ed8;
+        }
+
+        .status.completed {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .field {
+            margin-bottom: 16px;
+        }
+
+        .field label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: bold;
+        }
+
+        .field input[type="text"],
+        .field input[type="file"],
+        .field input[type="password"],
+        .field input[type="email"],
+        .field select,
+        .field textarea {
+            width: 100%;
+            padding: 10px;
+            box-sizing: border-box;
+        }
+
+        .field input[type="checkbox"] {
+            width: auto;
+            padding: 0;
+            margin: 0;
+            transform: scale(1.2);
+        }
+
+        .field textarea {
+            width: 100%;
+            padding: 8px;
+            box-sizing: border-box;
+            height: 60px !important;
+            max-height: 100px;
+        }
+
+        .progress-wrap {
+            background: #e5e7eb;
+            border-radius: 999px;
+            height: 16px;
+            overflow: hidden;
+            width: 220px;
+        }
+
+        .progress-bar {
+            background: #2563eb;
+            height: 16px;
+        }
+
+        .two-column-layout {
+            display: grid;
+            grid-template-columns: 320px 1fr;
+            gap: 24px;
+            align-items: start;
+        }
+
+        .sticky-summary {
+            position: sticky;
+            top: 20px;
+        }
+
+        .section-heading {
+            margin-top: 0;
+            margin-bottom: 15px;
+            border-bottom: 1px solid #ddd;
+            padding-bottom: 6px;
+            font-size: 24px;
+        }
+
+        .step-title {
+            margin-bottom: 10px;
+        }
+
+        .meta-line {
+            margin: 0 0 12px 0;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 16px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            border-radius: 12px;
+            padding: 18px;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
+            border-left: 5px solid;
+        }
+
+        .stat-card:nth-child(1) {
+            background: #eef2ff;
+            color: #1e3a8a;
+            border-left-color: #2563eb;
+        }
+
+        .stat-card:nth-child(2) {
+            background: #fffbeb;
+            color: #92400e;
+            border-left-color: #f59e0b;
+        }
+
+        .stat-card:nth-child(3) {
+            background: #ecfeff;
+            color: #0e7490;
+            border-left-color: #06b6d4;
+        }
+
+        .stat-card:nth-child(4) {
+            background: #ecfdf5;
+            color: #166534;
+            border-left-color: #16a34a;
+        }
+
+        .stat-card:nth-child(5) {
+            background: #f5f3ff;
+            color: #5b21b6;
+            border-left-color: #7c3aed;
+        }
+
+        .stat-card:nth-child(6) {
+            background: #f9fafb;
+            color: #374151;
+            border-left-color: #6b7280;
+        }
+
+        .stat-label {
+            font-size: 13px;
+            opacity: 0.8;
+            margin-bottom: 4px;
+        }
+
+        .stat-value {
+            font-size: 30px;
+            font-weight: 600;
+            line-height: 1;
+        }
+        
+        .stat-link {
+            text-decoration: none;
+            display: block;
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+        }
+
+            .stat-link:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+            }
+
+        @media (max-width: 900px) {
+            .app-shell {
+                grid-template-columns: 1fr;
+            }
+
+            .sidebar {
+                padding: 15px;
+            }
+
+            .two-column-layout {
+                grid-template-columns: 1fr;
+            }
+
+            .sticky-summary {
+                position: static;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-shell">
+        <aside class="sidebar">
+            <div class="brand">Process Checklists</div>
+
+            <div class="sidebar-section">Main</div>
+
+            <a href="{% url 'dashboard' %}"
+               class="{% if request.path == '/' %}active{% endif %}">
+                Dashboard
+            </a>
+
+            <a href="{% url 'deployment_list' %}"
+               class="{% if request.path == '/deployments/' or '/deployments/' in request.path and request.path != '/deployments/new/' %}active{% endif %}">
+                Deployments
+            </a>
+
+            <a href="{% url 'template_list' %}"
+               class="{% if '/templates/' in request.path %}active{% endif %}">
+                Templates
+            </a>
+            <a href="{% url 'deployment_create' %}"
+               class="{% if request.path == '/deployments/new/' %}active{% endif %}">
+                New Deployment
+            </a>
+
+
+            <div class="sidebar-section">Admin</div>
+            <a href="/admin/">Admin</a>
+        </aside>
+
+        <div class="main-area">
+            <div class="topbar">
+                <div>
+                    {% block page_title %}Workflow{% endblock %}
+                </div>
+
+                <div class="topbar-right">
+                    {% if user.is_authenticated %}
+                        <span>{{ user.username }}</span>
+                        <a href="{% url 'logout' %}">Logout</a>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="page-wrap">
+                <div class="container">
+                    {% block content %}{% endblock %}
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

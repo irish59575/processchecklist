@@ -1,0 +1,36 @@
+{% extends 'workflow/base.html' %}
+
+{% block content %}
+<h1>Update Step</h1>
+
+<div class="card">
+    <p><strong>Deployment:</strong> {{ deployment.device_name }}</p>
+    <p><strong>Step:</strong> {{ step.title }}</p>
+
+    {% if step.instructions %}
+        <p>{{ step.instructions|linebreaksbr }}</p>
+    {% endif %}
+</div>
+
+<form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+
+    <div class="field">
+        <label>Completed</label>
+        {{ form.is_completed }}
+    </div>
+
+    <div class="field">
+        <label>Notes</label>
+        {{ form.notes }}
+    </div>
+
+    <div class="field">
+        <label>Upload Evidence</label>
+        {{ form.evidence_file }}
+    </div>
+
+    <button type="submit" class="button success">Save</button>
+    <a href="{% url 'deployment_detail' deployment.id %}" class="button secondary">Cancel</a>
+</form>
+{% endblock %}

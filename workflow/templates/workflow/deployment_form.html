@@ -1,0 +1,43 @@
+{% extends 'workflow/base.html' %}
+{% block page_title %}New Deployment{% endblock %}
+
+{% block content %}
+<h1>New Deployment</h1>
+
+<form method="post">
+    {% csrf_token %}
+
+    <div class="field">
+        <label for="{{ form.client.id_for_label }}">Client</label>
+        {{ form.client }}
+    </div>
+
+    <div class="field">
+        <label for="{{ form.template.id_for_label }}">Template</label>
+        {{ form.template }}
+    </div>
+
+    <div class="field">
+        <label for="{{ form.device_name.id_for_label }}">Device Name</label>
+        {{ form.device_name }}
+    </div>
+
+    <div class="field">
+        <label for="{{ form.asset_tag.id_for_label }}">Asset Tag</label>
+        {{ form.asset_tag }}
+    </div>
+
+    <div class="field">
+        <label for="{{ form.serial_number.id_for_label }}">Serial Number</label>
+        {{ form.serial_number }}
+    </div>
+
+    <div class="field">
+        <label for="{{ form.assigned_to.id_for_label }}">Assign To</label>
+        {{ form.assigned_to }}
+    </div>
+
+    <button type="submit" class="button">Create Deployment</button>
+    <a href="{% url 'deployment_list' %}" class="button secondary">Cancel</a>
+</form>
+{% endblock %}

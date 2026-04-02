@@ -1,0 +1,98 @@
+{% extends 'workflow/base.html' %}
+{% block page_title %}Deployment Details{% endblock %}
+
+{% block content %}
+<h1>{{ deployment.device_name }}</h1>
+
+<div class="two-column-layout">
+    <div class="sticky-summary">
+        <div class="card {% if form.instance.is_completed %}completed{% endif %}">
+            <h2 style="margin-bottom: 20px;">Deployment Details</h2>
+
+            <p class="meta-line"><strong>Template:</strong> {{ deployment.template.name }}</p>
+            <p class="meta-line"><strong>Asset Tag:</strong> {{ deployment.asset_tag }}</p>
+            <p class="meta-line"><strong>Serial Number:</strong> {{ deployment.serial_number|default:"-" }}</p>
+            <p class="meta-line"><strong>Assigned To:</strong> {{ deployment.assigned_to|default:"Unassigned" }}</p>
+            <p class="meta-line">
+                <strong>Status:</strong>
+                <span class="status {{ deployment.status }}">{{ deployment.get_status_display }}</span>
+            </p>
+            <p class="meta-line">
+                <strong>Progress:</strong>
+                {{ deployment.completed_steps }} / {{ deployment.total_steps }} steps completed
+            </p>
+
+            <div class="progress-wrap">
+                <div class="progress-bar" style="width: {{ deployment.progress_percent }}%;"></div>
+            </div>
+            <p style="margin-top: 10px;">{{ deployment.progress_percent }}%</p>
+        </div>
+    </div>
+
+    <div>
+        <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            {{ formset.management_form }}
+
+            {% for form in formset %}
+                {% ifchanged form.instance.section_title %}
+                    <h2 class="section-heading">
+                        {{ form.instance.section_title|default:"General" }}
+                    </h2>
+                {% endifchanged %}
+
+                <div class="card">
+                    <div style="display: flex; align-items: center; justify-content: space-between;">
+    			<h3 class="step-title" style="margin: 0;">
+        		{{ form.instance.order }}. {{ form.instance.title }}
+   		 </h3>
+
+    		<label style="display: inline-flex; align-items: center; gap: 6px; font-weight: bold;">
+        	{{ form.is_completed }} Done
+    		</label>
+	</div>
+
+                    {% if form.instance.instructions %}
+                        <p>{{ form.instance.instructions|linebreaksbr }}</p>
+                    {% endif %}
+
+                    {{ form.id }}
+
+                    
+             {% if form.instance.requires_notes %}
+    <div class="field">
+        <label for="{{ form.notes.id_for_label }}">Notes</label>
+        {{ form.notes }}
+    </div>
+{% endif %}
+
+{% if form.instance.requires_file %}
+    <div class="field">
+        <label for="{{ form.evidence_file.id_for_label }}">Evidence File</label>
+        {{ form.evidence_file }}
+    </div>
+
+    {% if form.instance.evidence_file %}
+        <p>
+            <strong>Current File:</strong>
+            <a href="{{ form.instance.evidence_file.url }}" target="_blank">Open file</a>
+        </p>
+    {% endif %}
+{% endif %}
+
+                    {% if form.instance.completed_by %}
+                        <p><strong>Completed By:</strong> {{ form.instance.completed_by }}</p>
+                    {% endif %}
+
+                    {% if form.instance.completed_at %}
+                        <p><strong>Completed At:</strong> {{ form.instance.completed_at|date:"d M Y H:i" }}</p>
+                    {% endif %}
+                </div>
+            {% endfor %}
+
+            <button type="submit" class="button success">Save Progress</button>
+            <a href="{% url 'deployment_list' %}" class="button secondary">Back</a>
+        </form>
+    </div>
+</div>
+{% endblock %}
